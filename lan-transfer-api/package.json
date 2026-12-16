@@ -1,0 +1,60 @@
+{
+  "name": "lan-transfer-api",
+  "version": "1.0.0",
+  "description": "公司内网极速点对点传输助手 API",
+  "private": true,
+  "egg": {
+    "declarations": true,
+    "tsHelper": {
+      "watchDirs": {
+        "enum": {
+          "enabled": true,
+          "directory": "app/enum",
+          "declareTo": "Application.enum"
+        },
+        "utils": {
+          "enabled": true,
+          "directory": "app/utils",
+          "declareTo": "Application.utils"
+        }
+      }
+    }
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "dayjs": "^1.11.11",
+    "dotenv": "16.4.7",
+    "egg": "^3.17.5",
+    "egg-redis": "^2.6.0",
+    "egg-router-plus": "^2.0.0",
+    "egg-scripts": "2",
+    "egg-sequelize": "^6.0.0",
+    "egg-validate": "^2.0.2",
+    "mysql2": "^3.10.2",
+    "sequelize": "6.37.3",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "egg-bin": "6",
+    "eslint": "8",
+    "eslint-config-egg": "13",
+    "eslint-config-prettier": "^10.1.8",
+    "prettier": "^3.9.6",
+    "sequelize-cli": "^6.6.3"
+  },
+  "engines": {
+    "node": ">=22.13.0 <23"
+  },
+  "scripts": {
+    "start": "egg-scripts start --workers=1 --title=lan-transfer-api",
+    "stop": "egg-scripts stop --title=lan-transfer-api",
+    "dev": "egg-bin dev",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "node --test test/unit/*.test.js",
+    "db:migrate": "npx sequelize-cli db:migrate",
+    "db:migrate:undo": "npx sequelize-cli db:migrate:undo"
+  },
+  "license": "MIT"
+}

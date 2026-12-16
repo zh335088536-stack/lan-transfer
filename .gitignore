@@ -1,0 +1,22 @@
+# 依赖与构建产物
+node_modules/
+dist/
+coverage/
+
+# 运行时日志与 Egg 临时文件
+logs/
+run/
+typings/
+
+# 本地环境与证书（禁止提交密钥与私钥）
+.env
+.env.local
+.env.*.local
+ssl/
+
+# 编辑器与系统文件
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log

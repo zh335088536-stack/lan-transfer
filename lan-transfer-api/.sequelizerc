@@ -1,0 +1,8 @@
+"use strict";
+
+const path = require("node:path");
+
+module.exports = {
+  config: path.resolve("database/config.js"),
+  "migrations-path": path.resolve("database/migrations"),
+};

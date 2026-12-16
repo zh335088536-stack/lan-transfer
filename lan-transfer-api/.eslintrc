@@ -1,0 +1,23 @@
+{
+  "extends": ["eslint-config-egg", "prettier"],
+  "root": true,
+  "parserOptions": {
+    "ecmaVersion": 2022
+  },
+  "rules": {
+    "jsdoc/check-param-names": "off",
+    "jsdoc/check-tag-names": "off",
+    "jsdoc/require-param": "off",
+    "jsdoc/require-param-description": "off",
+    "jsdoc/require-param-type": "off",
+    "jsdoc/require-returns-description": "off"
+  },
+  "overrides": [
+    {
+      "files": ["database/migrations/**/*.js"],
+      "rules": {
+        "no-unused-vars": ["error", { "argsIgnorePattern": "^Sequelize$" }]
+      }
+    }
+  ]
+}
