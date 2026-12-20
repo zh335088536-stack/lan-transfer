@@ -200,13 +200,20 @@
             </div>
           </div>
 
-          <input ref="fileInputRef" type="file" multiple class="hidden" @change="handleFileInputChange" />
+          <!-- iOS Safari 对 display:none 的 file input 多选兼容性较差，使用视觉隐藏但可触发 change 的定位方式 -->
+          <input
+            ref="fileInputRef"
+            type="file"
+            multiple
+            class="pointer-events-none fixed -left-[9999px] top-0 h-px w-px opacity-0"
+            @change="handleFileInputChange"
+          />
           <input
             ref="folderInputRef"
             type="file"
             multiple
             webkitdirectory
-            class="hidden"
+            class="pointer-events-none fixed -left-[9999px] top-0 h-px w-px opacity-0"
             @change="handleFileInputChange"
           />
         </section>
@@ -513,28 +520,50 @@ async function openNicknameEditor() {
   }
 }
 
+let pendingPickerPeer = null;
+
 function triggerFilePicker() {
+  if (!store.selectedPeer) {
+    ElMessage.warning("请先选择一台在线设备");
+    return;
+  }
+  // 在切入手机系统相册前快照目标设备，避免选图期间列表短暂刷新导致 selectedPeer 为空而静默丢弃
+  pendingPickerPeer = { ...store.selectedPeer };
   if (fileInputRef.value) {
-    fileInputRef.value.value = "";
     fileInputRef.value.click();
   }
 }
 
 function triggerFolderPicker() {
+  if (!store.selectedPeer) {
+    ElMessage.warning("请先选择一台在线设备");
+    return;
+  }
+  pendingPickerPeer = { ...store.selectedPeer };
   if (folderInputRef.value) {
-    folderInputRef.value.value = "";
     folderInputRef.value.click();
   }
 }
 
 function handleFileInputChange(event) {
-  const files = Array.from(event.target.files || []);
-  if (files.length === 0 || !store.selectedPeer) return;
+  const inputEl = event.target;
+  const files = Array.from((inputEl && inputEl.files) || []);
+  // 在读取完 FileList 后再清空 value，避免 iOS Safari 提前清空导致多选文件列表为空
+  if (inputEl) {
+    inputEl.value = "";
+  }
+  const targetPeer = store.selectedPeer || pendingPickerPeer;
+  pendingPickerPeer = null;
+  if (files.length === 0) return;
+  if (!targetPeer) {
+    ElMessage.warning("目标设备已离线，请重新选择设备后再发送");
+    return;
+  }
   const entries = files.map((file) => ({
     file,
     relativePath: file.webkitRelativePath ? sanitizeRelativePath(file.webkitRelativePath) : null,
   }));
-  store.sendFilesToPeer(store.selectedPeer, entries);
+  store.sendFilesToPeer(targetPeer, entries);
 }
 
 async function handleDropOnPeer(event, peer) {

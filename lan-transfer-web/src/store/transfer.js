@@ -388,11 +388,27 @@ export const useTransferStore = defineStore("transfer", {
         return;
       }
 
-      // 手机从系统相册多选图片返回时 WS 可能刚从后台挂起断开，生成缩略图的同时等待自动重连完成
-      const [connected, previews] = await Promise.all([
-        signalingClient.ensureConnected(8000),
-        generateMediaPreviews(entries),
-      ]);
+      // 手机从系统相册多选图片返回时 WS 可能刚从后台挂起断开，且 Safari 可能正在转码 HEIC，先给出即时提示再并行重连与抽缩略图
+      const preparingTip =
+        this.wsStatus !== "connected" || entries.length > 1
+          ? ElMessage.info({
+              message: `正在准备发送 ${entries.length} 个文件...`,
+              duration: 0,
+            })
+          : null;
+
+      let connected = false;
+      let previews = [];
+      try {
+        [connected, previews] = await Promise.all([
+          signalingClient.ensureConnected(8000),
+          generateMediaPreviews(entries).catch(() => []),
+        ]);
+      } finally {
+        if (preparingTip && typeof preparingTip.close === "function") {
+          preparingTip.close();
+        }
+      }
       if (!connected) {
         ElMessage.warning("信令连接中断，重连超时，请检查网络后重试");
         return;
