@@ -16,6 +16,7 @@ import {
 } from "@/utils/transfer/protocol";
 
 const NICKNAME_KEY = "lan_transfer_nickname";
+const CHANNEL_PREFERENCE_KEY = "lan_transfer_preferred_channel";
 const PENDING_REPORTS_STORAGE_KEY = "lan_pending_receipts";
 const PENDING_SENDER_ACKS_STORAGE_KEY = "lan_pending_sender_acks";
 const TERMINAL_STATUSES = new Set(["completed", "failed", "cancelled", "rejected"]);
@@ -205,6 +206,7 @@ export const useTransferStore = defineStore("transfer", {
       discovery_scope: "global",
       ice_servers: [],
       relay_enabled: true,
+      default_channel: "auto",
     },
     currentRoom: null, // { id, code, room_name, creator_device_id, expire_time, has_pin }
     pendingRoomPromptCode: "",
@@ -259,6 +261,16 @@ export const useTransferStore = defineStore("transfer", {
         };
         this.clientConfig = config;
         localStorage.setItem(NICKNAME_KEY, this.selfDevice.nickname);
+        // 传输通道优先级：用户本地记忆 > 服务端默认配置 > auto（若服务端未开中继则强制 auto）
+        const savedChannel = localStorage.getItem(CHANNEL_PREFERENCE_KEY);
+        const serverDefault = config && config.default_channel === "relay" ? "relay" : "auto";
+        if (!config || !config.relay_enabled) {
+          this.preferredChannel = "auto";
+        } else if (savedChannel === "auto" || savedChannel === "relay") {
+          this.preferredChannel = savedChannel;
+        } else {
+          this.preferredChannel = serverDefault;
+        }
       } catch {
         ElMessage.error("设备身份初始化失败，请刷新页面重试");
         this.initialized = false;
@@ -342,6 +354,12 @@ export const useTransferStore = defineStore("transfer", {
 
     selectPeer(peerId) {
       this.selectedPeerId = peerId;
+    },
+
+    setPreferredChannel(channel) {
+      const normalized = channel === "relay" && this.clientConfig.relay_enabled ? "relay" : "auto";
+      this.preferredChannel = normalized;
+      localStorage.setItem(CHANNEL_PREFERENCE_KEY, normalized);
     },
 
     async sendTextToPeer(peer, content) {

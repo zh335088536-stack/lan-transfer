@@ -66,6 +66,7 @@ class DeviceService extends Service {
       discovery_scope: transfer.discoveryScope,
       ice_servers: transfer.iceServers,
       relay_enabled: transfer.relayEnabled,
+      default_channel: transfer.defaultChannel,
     };
   }
 }

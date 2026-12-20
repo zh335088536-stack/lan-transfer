@@ -611,4 +611,42 @@ describe("第五轮-1/2/4：真实 TransferStore 断线接受、发送方重连�
       false
     );
   });
+
+  it("传输通道优先级：用户本地记忆 > 服务端默认配置 > auto，服务端关闭中继时强制回退 auto", async () => {
+    // 1. 首次访问无本地记忆 -> 采用服务端默认 relay
+    globalThis.__testHarness.getClientConfig = async () => ({
+      discovery_scope: "global",
+      ice_servers: [],
+      relay_enabled: true,
+      default_channel: "relay",
+    });
+    const store1 = useTransferStore();
+    await store1.init();
+    assert.equal(store1.preferredChannel, "relay");
+
+    // 2. 用户手动切回 auto -> 持久化到 localStorage，下次初始化即使服务端默认 relay 也优先保持 auto
+    store1.setPreferredChannel("auto");
+    assert.equal(store1.preferredChannel, "auto");
+    assert.equal(globalThis.localStorage.getItem("lan_transfer_preferred_channel"), "auto");
+    store1.cleanup();
+
+    setActivePinia(createPinia());
+    const store2 = useTransferStore();
+    await store2.init();
+    assert.equal(store2.preferredChannel, "auto");
+    store2.cleanup();
+
+    // 3. 服务端关闭中继时 -> 忽略本地 relay 记忆，强制 auto
+    globalThis.localStorage.setItem("lan_transfer_preferred_channel", "relay");
+    globalThis.__testHarness.getClientConfig = async () => ({
+      discovery_scope: "global",
+      ice_servers: [],
+      relay_enabled: false,
+      default_channel: "relay",
+    });
+    setActivePinia(createPinia());
+    const store3 = useTransferStore();
+    await store3.init();
+    assert.equal(store3.preferredChannel, "auto");
+  });
 });

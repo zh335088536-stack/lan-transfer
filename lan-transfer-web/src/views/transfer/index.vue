@@ -189,14 +189,18 @@
           <div v-if="store.clientConfig.relay_enabled" class="mt-2.5 space-y-1">
             <div class="flex items-center justify-center gap-2 text-xs">
               <span class="text-slate-400">通道：</span>
-              <el-radio-group v-model="store.preferredChannel" size="small">
+              <el-radio-group
+                :model-value="store.preferredChannel"
+                size="small"
+                @update:model-value="store.setPreferredChannel"
+              >
                 <el-radio-button value="auto">⚡ P2P 优先</el-radio-button>
                 <el-radio-button value="relay">🚀 极速中继 (TCP)</el-radio-button>
               </el-radio-group>
             </div>
             <div class="text-[11px] text-slate-400">
-              提示：Wi-Fi 传大文件 / 大视频建议优先选
-              <span class="font-medium text-blue-600">极速中继 (TCP)</span>，速度更快
+              提示：选择会自动记住；跨网段 / Wi-Fi 传大文件建议选
+              <span class="font-medium text-blue-600">极速中继 (TCP)</span>
             </div>
           </div>
 

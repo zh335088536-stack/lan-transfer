@@ -77,10 +77,16 @@ function transferConfig() {
   if (discoveryScope !== "subnet" && discoveryScope !== "global") {
     throw new Error("配置 TRANSFER_DISCOVERY_SCOPE 仅支持 subnet 或 global");
   }
+  const defaultChannel = process.env.TRANSFER_DEFAULT_CHANNEL || "auto";
+  if (defaultChannel !== "auto" && defaultChannel !== "relay") {
+    throw new Error("配置 TRANSFER_DEFAULT_CHANNEL 仅支持 auto 或 relay");
+  }
+  const relayEnabled = boolean("TRANSFER_RELAY_ENABLED", true);
   return {
     discoveryScope,
     iceServers: jsonArray("TRANSFER_ICE_SERVERS_JSON", []),
-    relayEnabled: boolean("TRANSFER_RELAY_ENABLED", true),
+    relayEnabled,
+    defaultChannel: relayEnabled ? defaultChannel : "auto",
     relayMaxStreams: integer("TRANSFER_RELAY_MAX_STREAMS", 1, 200, 20),
     recordRetentionDays: integer("TRANSFER_RECORD_RETENTION_DAYS", 1, 3650, 30),
   };
